@@ -1,3 +1,16 @@
+# Next Dollar
+
+**Every dollar needs a receipt.** Next Dollar is an evidence-first budget review for the HackerRank Orchestrate December 2026 challenge. It separates proven rollout spend, unallocated funds, and proposed test budgets. The decision replay shows the reports, spending caps and guardrails behind each recommendation.
+
+```sh
+python3 code/main.py           # generate output.csv and evaluation reports
+python3 code/main.py --serve   # open the decision review at http://127.0.0.1:8784
+```
+
+Start with worked cases **636** and **637** in the review: a higher rollout cap changes whether the same creative test still fits. See [the solution README](code/README.md) for requirements, validation and packaging. Recommendations are advisory; the tool does not spend money or submit anything.
+
+---
+
 # HackerRank Orchestrate - December 2026
 
 ## Are the Campaigns Working?

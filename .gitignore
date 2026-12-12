@@ -1,0 +1,17 @@
+# Local submission artifacts and private development records
+/output.csv
+/*_output.generated.csv
+/code/evaluation/evaluation.md
+/code/evaluation/usage_report.md
+/*.zip
+/log.txt
+/agent-trace/
+/submission-stage/
+/.next-dollar/
+/code/evaluation/scored_agent_traces.jsonl
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
