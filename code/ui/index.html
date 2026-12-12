@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>Next Dollar · Decision replay</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#decision">Skip to decision</a>
+  <header>
+    <div class="wrap bar">
+      <a href="/" class="mark" aria-label="Next Dollar home">
+        <svg aria-hidden="true" viewBox="0 0 36 36" width="34" height="34" fill="currentColor">
+          <path d="M2 32V4h6l7 9V4h5v22L7 10v22ZM34 4v28h-6l-7-9v9h-5V10l13 16V4Z"/>
+        </svg>
+        Next Dollar
+      </a>
+      <nav aria-label="Decision room">
+        <button id="replay" hidden>Decision replay</button>
+        <button id="browse" aria-label="Browse cases" disabled aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.7"/><path d="m12 12 5 5"/>
+          </svg>
+          Browse cases <kbd>/</kbd>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="decision" tabindex="-1" aria-live="polite">
+    <p>Loading decisions…</p>
+    <noscript>Enable JavaScript to explore the decision trace.</noscript>
+  </main>
+  <dialog id="picker" aria-labelledby="pick-title">
+    <div class="line">
+      <h2 id="pick-title">Browse cases</h2>
+      <button id="close" aria-label="Close case browser">×</button>
+    </div>
+    <input type="search" placeholder="Search by case, campaign or brief" aria-label="Find a case" id="query" autofocus>
+    <div id="found" role="status" class="eyebrow"></div>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Next Dollar uses only the Python 3.11+ standard library.
+# No third-party runtime packages are required.
