@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 from next_dollar.analysis import enrich_plan
 from next_dollar.core import plan_case
 from next_dollar.evaluator import evaluate
+from next_dollar.lab import BASELINE, SCENARIOS, run_scenario
 
 CODE = Path(__file__).resolve().parent
 ROOT = CODE.parent
@@ -155,6 +156,26 @@ def serve(dataset: Path, host: str, port: int):
             url = urlsplit(self.path)
             if url.path == "/api/cases":
                 self.send_json({"cases": summaries, "default_case": "case_636"})
+                return
+            if url.path == "/api/evaluator-lab":
+                donor = "case_636"
+                if not {BASELINE, donor}.issubset(sample_ids):
+                    self.send_json({"error": "Worked demo cases unavailable."}, 404)
+                    return
+                args = parse_qs(url.query, keep_blank_values=True)
+                selected = args.get("scenario")
+                if selected is None:
+                    self.send_json({"case_id": BASELINE, "scenarios": SCENARIOS})
+                    return
+                if len(selected) != 1 or selected[0] not in {item["id"] for item in SCENARIOS}:
+                    self.send_json({"error": "Unknown evaluator challenge."}, 400)
+                    return
+                try:
+                    result = run_scenario(case(BASELINE), case(donor), selected[0], dataset)
+                except (IndexError, KeyError, StopIteration, ValueError):
+                    self.send_json({"error": "Worked examples no longer meet the demo assumptions."}, 409)
+                    return
+                self.send_json(result)
                 return
             if url.path == "/api/case":
                 key = parse_qs(url.query).get("case_id", [""])[0]

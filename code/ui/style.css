@@ -181,3 +181,39 @@ body:has(dialog[open]) { overflow: hidden; }
   #browse { min-height: 39px; }
   .bar { gap: .5rem; }
 }
+
+/* Evaluator challenge: same workroom palette; only outcomes use alert color. */
+.lab-callout {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  margin-top: 36px; border-top: 1px solid var(--line); padding: 25px 0 0;
+}
+.lab-callout h2 { margin: 5px 0; }
+.lab-callout p, .lab-intro { color: var(--muted); }
+.lab-link {
+  color: var(--ink); font-weight: 650; text-decoration: none; white-space: nowrap;
+  border-bottom: 1px solid currentColor; padding: 5px 0;
+}
+.audit-head { flex-wrap: wrap; gap: 10px; }
+.lab-intro { max-width: 54ch; margin-top: 0; }
+.lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 25px 0 18px; }
+.lab-grid .lab-scenario {
+  min-width: 0; border: 1px solid var(--line); background: #fffdf5; color: #12352f;
+  border-radius: 9px; padding: 18px; text-align: left; cursor: pointer;
+}
+.lab-scenario strong { display: block; margin: 8px 0 6px; }
+.lab-scenario span:last-of-type { display: block; font-size: .9rem; line-height: 1.45; }
+.lab-grid .lab-scenario[aria-pressed=true] { background: #dcebd9; border-color: #41645a; }
+.lab-scenario:focus-visible { outline: 2px solid #0f715e; outline-offset: 3px; }
+.lab-result { min-height: 80px; padding: 19px 22px; border: 1px solid var(--line); border-radius: 9px; }
+.lab-status { gap: 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+.lab-status .negative { color: #9b381a; }
+.lab-change { display: grid; gap: 5px; margin: 15px 0 10px; overflow-wrap: anywhere; }
+.lab-change span, .lab-values span { color: var(--muted); font-size: .85rem; }
+.lab-values { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-bottom: 20px; }
+.lab-values div { display: grid; gap: 3px; background: #ebede4; padding: 10px 12px; border-radius: 5px; overflow-wrap: anywhere; }
+.lab-result li { margin-top: 5px; }
+@media (max-width: 620px) {
+  .lab-grid { grid-template-columns: 1fr; }
+  .lab-callout { align-items: flex-start; flex-direction: column; }
+  .lab-result { padding: 14px; }
+}

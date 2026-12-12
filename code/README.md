@@ -49,3 +49,12 @@ python3 code/package_submission.py --trace-dir ./agent-trace
 ```
 
 The packager writes `code.zip` and `chat_transcript.zip` alongside the generated `output.csv`. It validates the header, scored IDs, trace coverage, and archive integrity, but still review the files yourself before the [submission handoff](../SUBMISSION.md).
+
+## Evaluator challenge
+
+From the decision replay, choose **Open evaluator challenge**. Each of the three
+scenarios makes one change to a fresh copy of worked case 01: overspend by $1,
+move a funded ad to a different request’s scope, or turn a pending audit into
+zero. The browser shows the original and changed values and the existing
+evaluator’s actual findings. Nothing is saved and the scored run does not use
+this demo.
