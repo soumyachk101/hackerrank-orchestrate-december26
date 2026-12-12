@@ -7,6 +7,7 @@ const replayIDs = ["case_636", "case_637"];
 let catalog = [];
 let activeRoute = "";
 let controller;
+let labController;
 
 function escape(value) {
   return String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -163,6 +164,11 @@ function replayView([one, two]) {
         <h2>${cheaperFails ? "Why the cheaper ad lost" : "The eligibility check"}</h2>${metrics(one.plan, sameMetrics)}</section>
     </div>
     ${sameMetrics ? "" : `<section class="block"><h2>${idText(two.plan.case_id)} metrics</h2>${metrics(two.plan)}</section>`}
+    <aside class="lab-callout">
+      <div><div class="eyebrow">03 <i>/</i> Stress test</div><h2>Break this plan.</h2>
+        <p>Change one field. See exactly why the evaluator rejects it.</p></div>
+      <a class="lab-link" href="#challenge">Open evaluator challenge →</a>
+    </aside>
     <div class="line endnote"><span>Worked requests · ${idText(one.plan.case_id)} and ${idText(two.plan.case_id)}</span>
       <button data-browse>Explore more cases →</button></div>`;
 }
@@ -216,7 +222,7 @@ function detailsView({request, plan, trace, verdict}) {
         <p>${escape(item.proposed_change)} ${escape(item.reason || "")}</p>
         ${item.source_id ? `<code>${escape(item.source_id)}</code>` : ""}</article>`).join("")}</section>` : ""}
     <section class="block">
-      <h2>Audit trail</h2>
+      <div class="line audit-head"><h2>Audit trail</h2><a href="#challenge" class="lab-link">Break this plan →</a></div>
       <details open><summary>Evidence · ${sources.length} records</summary>
         <dl>${sources.map(row => `<dt><code>${escape(row.source_id)}</code></dt><dd>${escape(row.detail)}</dd>`).join("")}</dl>
       </details>
@@ -224,6 +230,60 @@ function detailsView({request, plan, trace, verdict}) {
       <details><summary>Tool trace</summary>${json(trace)}</details>
       <details><summary>Full plan · JSON</summary>${json(plan)}</details>
     </section>`;
+}
+
+function labView({case_id: baseline, scenarios}) {
+  return `<div class="headline">
+    <div><div class="eyebrow">Evaluator challenge <i>/</i> Worked request</div>
+      <h1>Break <em>this plan.</em></h1></div>
+    <div class="meta"><strong>Sandbox · no changes saved</strong>
+      <a href="#${escape(baseline)}">Inspect ${idText(baseline)} →</a></div>
+  </div>
+  <p class="lab-intro">The original is a valid campaign plan. Pick one change and run the same evaluator used in the scored batch.</p>
+  <div class="lab-grid" aria-label="Choose a scenario">${scenarios.map((row, i) => `
+    <button class="lab-scenario" data-scenario="${escape(row.id)}" aria-pressed="false">
+      <span class="eyebrow">Attempt 0${i+1}</span>
+      <strong>${escape(row.label)}</strong><span>${escape(row.hint)}</span>
+    </button>`).join("")}</div>
+  <section class="lab-result" id="lab-result" aria-live="polite" aria-busy="false">
+    <p>Pick a scenario to compare it with the original.</p>
+  </section>
+  <div class="line endnote"><span>This runs on a copy. The original and output.csv do not change.</span>
+    <a href="#replay">Back to decision replay →</a></div>`;
+}
+
+async function runLab(button) {
+  labController?.abort();
+  labController = new AbortController();
+  const {signal} = labController;
+  const result = $("lab-result");
+  if (!result) return;
+  for (const item of main.querySelectorAll("[data-scenario]")) {
+    item.setAttribute("aria-pressed", String(item === button));
+  }
+  result.setAttribute("aria-busy", "true");
+  result.innerHTML = "<p>Running the evaluator…</p>";
+  try {
+    const data = await get(`/api/evaluator-lab?scenario=${encodeURIComponent(button.dataset.scenario)}`, signal);
+    if (signal.aborted) return;
+    const {baseline, mutation, verdict} = data;
+    const rejected = verdict.status === "fail";
+    const literal = value => escape(JSON.stringify(value));
+    result.innerHTML = `<div class="line lab-status">
+      <span class="eyebrow">Original · ${label(baseline)}</span>
+      <strong class="${rejected ? "negative" : ""}">${rejected ? "Rejected" : "Evaluator: " + label(verdict.status)}</strong>
+    </div>
+      <div class="lab-change"><code>${escape(mutation.field)}</code><span>${escape(mutation.context)}</span></div>
+      <div class="lab-values"><div><span>Original</span><code>${literal(mutation.before)}</code></div>
+        <div><span>Changed</span><code>${literal(mutation.after)}</code></div></div>
+      <h2>What the evaluator found</h2>
+      ${verdict.issues.length ? `<ul>${verdict.issues.map(issue => `<li>${escape(issue)}</li>`).join("")}</ul>` :
+        "<p>No violations reported for this change.</p>"}`;
+  } catch (error) {
+    if (!signal.aborted) result.innerHTML = `<p>Couldn’t run this check. ${escape(error.message)}</p>`;
+  } finally {
+    if (!signal.aborted) result.setAttribute("aria-busy", "false");
+  }
 }
 
 async function get(path, signal) {
@@ -234,6 +294,7 @@ async function get(path, signal) {
 
 async function show() {
   controller?.abort();
+  labController?.abort();
   controller = new AbortController();
   const {signal} = controller;
   main.setAttribute("aria-busy", "true");
@@ -251,6 +312,18 @@ async function show() {
     const available = replayIDs.every(has);
     const key = location.hash.slice(1);
     const replay = available && (!key || key === "replay");
+    if (key === "challenge") {
+      const lab = await get("/api/evaluator-lab", signal);
+      if (signal.aborted) return;
+      $("replay").hidden = !available;
+      $("replay").setAttribute("aria-pressed", "false");
+      main.innerHTML = labView(lab);
+      document.title = "Evaluator challenge · Next Dollar";
+      if (activeRoute) main.focus();
+      activeRoute = key;
+      window.scrollTo(0, 0);
+      return;
+    }
     const ids = replay ? replayIDs : [key || fallback];
     $("replay").hidden = !available;
     $("replay").setAttribute("aria-pressed", String(replay));
@@ -308,7 +381,11 @@ $("browse").onclick = browse;
 $("close").onclick = () => picker.close();
 $("results").onclick = event => { if (event.target.closest("a")) picker.close(); };
 $("replay").onclick = () => { location.hash = "replay"; };
-main.onclick = event => { if (event.target.closest("[data-browse]")) browse(); };
+main.onclick = event => {
+  const scenario = event.target.closest("[data-scenario]");
+  if (scenario) runLab(scenario);
+  else if (event.target.closest("[data-browse]")) browse();
+};
 document.addEventListener("keydown", event => {
   if (!picker.open && event.key === "/" && !event.altKey && !event.ctrlKey && !event.metaKey) {
     event.preventDefault();
